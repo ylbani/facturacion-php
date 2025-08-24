@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistema Mi POS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: #f8f9fa;
+        }
+
+        .login-card {
+            max-width: 400px;
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card login-card p-4 shadow">
+        <div class="text-center mb-4">
+            <img src="1024.png" alt="Logo de la Empresa" style="max-height: 80px; width: auto;">
+            <h1 class="h3 mt-3 mb-3 fw-normal">Iniciar Sesión</h1>
+        </div>
+        <form id="login-form">
+            <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="username" placeholder="Usuario" required>
+                <label for="username">Usuario</label>
+            </div>
+            <div class="form-floating mb-3">
+                <input type="password" class="form-control" id="password" placeholder="Contraseña" required>
+                <label for="password">Contraseña</label>
+            </div>
+            <!-- ... dentro del formulario en login.html ... -->
+            <div class="text-end mb-3">
+                <a href="forgot_password.html">¿Olvidaste tu contraseña?</a>
+            </div>
+            <button class="w-100 btn btn-lg btn-primary" type="submit">Entrar</button>
+            <!-- ... -->
+        </form>
+        <div id="error-message" class="alert alert-danger mt-3 d-none" role="alert"></div>
+    </div>
+
+   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+        // ##### CONFIGURACIÓN #####
+        // Asegúrate de que esta URL coincida con la ubicación y nombre de tu carpeta de proyecto.
+        const API_BASE_URL = 'http://localhost:8012/facturacion-php/api'; 
+        // #######################
+
+        // Redirigir si ya hay un token
+        if (sessionStorage.getItem('authToken')) {
+            // CORRECCIÓN: Redirigir a dashboard.php, no a index.html
+            window.location.href = 'dashboard.php'; 
+        }
+
+        $('#login-form').on('submit', function (e) {
+            e.preventDefault();
+            const username = $('#username').val();
+            const password = $('#password').val();
+
+            $.ajax({
+                url: `${API_BASE_URL}/login.php`,
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ username, password }),
+                dataType: 'json'
+            })
+            .done(function (response) {
+                // Guardar el token y los datos del usuario en sessionStorage
+                sessionStorage.setItem('authToken', response.token);
+                sessionStorage.setItem('userData', JSON.stringify(response.user));
+                // CORRECCIÓN: Redirigir a dashboard.php, no a index.html
+                window.location.href = 'dashboard.php'; 
+            })
+            .fail(function (jqXHR) {
+                const errorMsg = jqXHR.responseJSON ? jqXHR.responseJSON.message : "Error de conexión o URL incorrecta.";
+                $('#error-message').text(errorMsg).removeClass('d-none');
+            });
+        });
+    </script>
+</body>
+
+</html>
